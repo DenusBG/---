@@ -1,0 +1,41 @@
+@model IEnumerable<BankApp.Models.Debt>
+
+<div class="container mt-4">
+    <h2>Мої Борги</h2>
+    <hr />
+
+    <a href="/Debt/Create" class="btn btn-primary mb-3">Додати новий борг</a>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Назва</th>
+                <th>Сума</th>
+                <th>Відсоток</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="4" class="text-center">У вас поки немає доданих боргів.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var debt in Model)
+                {
+                    <tr>
+                        <td>@debt.Name</td>
+                        <td>@debt.BaseAmount грн</td>
+                        <td>@debt.InterestRate %</td>
+                        <td>
+                            <a href="/Debt/Details/@debt.Id" class="btn btn-sm btn-info">Деталі</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

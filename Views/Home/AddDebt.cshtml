@@ -1,0 +1,119 @@
+@model BankApp.Models.Debt
+
+@{
+    ViewData["Title"] = "Новий запис";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+
+<div class="container mt-4 d-flex justify-content-center">
+    <div class="w-100" style="max-width: 650px;">
+        <h1 class="display-6 fw-bold text-white mb-4">Новий запис</h1>
+
+        <div class="card bg-dark border-secondary shadow-lg">
+            <div class="card-body p-4 p-md-5">
+                <form asp-action="AddDebt" method="post">
+                    
+                    <div class="mb-4">
+                        <label class="form-label text-light d-block mb-2">Тип боргу</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input bg-dark border-secondary" type="radio" name="DebtType" id="typeActive" value="active" checked>
+                            <label class="form-check-label text-success fw-semibold" for="typeActive">
+                                Мені винні (Активи)
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input bg-dark border-secondary" type="radio" name="DebtType" id="typePassive" value="passive">
+                            <label class="form-check-label text-danger fw-semibold" for="typePassive">
+                                Я винен (Пасиви)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label text-light">Ім'я людини / Організації</label>
+                        <input asp-for="Name" class="form-control bg-dark text-white border-secondary" placeholder="Введіть ім'я..." required />
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label asp-for="BaseAmount" class="form-label text-light">Сума</label>
+                            <input asp-for="BaseAmount" type="number" step="0.01" class="form-control bg-dark text-white border-secondary" placeholder="0.00" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-light">Валюта</label>
+                            <select name="Currency" class="form-select bg-dark text-white border-secondary">
+                                <option value="UAH" selected>₴ (UAH)</option>
+                                <option value="USD">$ (USD)</option>
+                                <option value="EUR">€ (EUR)</option>
+                                <option value="GBP">£ (GBP)</option>
+                                <option value="PLN">zł (PLN)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-light">Категорія</label>
+                            <select name="Category" class="form-select bg-dark text-white border-secondary">
+                                <option value="other" selected>📦 Інше</option>
+                                <option value="food">🍔 Їжа та продукти</option>
+                                <option value="transport">🚗 Транспорт</option>
+                                <option value="housing">🏠 Житло / Оренда</option>
+                                <option value="entertainment">🎬 Розваги</option>
+                                <option value="health">💊 Здоров'я</option>
+                                <option value="business">💼 Бізнес</option>
+                                <option value="family">👨‍👩‍👦 Родина / Друзі</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="StartDate" class="form-label text-light">Дедлайн / Дата</label>
+                            <input asp-for="StartDate" type="text" id="uaDatePicker" class="form-control bg-dark text-white border-secondary" placeholder="Оберіть дату..." required />
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-secondary bg-opacity-10 border border-secondary rounded-3 mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-light mb-1">Відсотки (Річні %)</label>
+                                <input type="number" name="InterestRate" value="0" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="InterestType" class="form-label text-light mb-1">Тип нарахування</label>
+                                <select asp-for="InterestType" class="form-select bg-dark text-white border-secondary">
+                                    <option value="simple">Простий</option>
+                                    <option value="compound">Складний</option>
+                                    <option value="none">Без відсотків</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-light">Нотатки</label>
+                        <textarea name="Notes" class="form-control bg-dark text-white border-secondary" rows="3" placeholder="Додаткова інформація..."></textarea>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary rounded-pill py-3 fw-bold fs-5">Зберегти запис</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/uk.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        flatpickr("#uaDatePicker", {
+            locale: "uk", // Примусово ставимо українську
+            dateFormat: "Y-m-d", // Формат дати, який очікує база даних
+            defaultDate: "today", // Одразу показувати сьогоднішню дату
+            disableMobile: true // Відключаємо системний календар на телефонах, щоб скрізь був наш укр. варіант
+        });
+    });
+</script>

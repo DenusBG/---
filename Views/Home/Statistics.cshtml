@@ -1,0 +1,92 @@
+@model IEnumerable<BankApp.Models.Debt>
+@inject BankApp.Services.DebtCalculatorService Calc
+@{
+    ViewData["Title"] = "Статистика";
+    
+    // 🔥 Виправлено логіку: тепер рахуємо реальний ЗАЛИШОК боргу, а не початкову суму
+    var owesMe = Model.Where(d => d.Direction == "OwesMe").Sum(d => Calc.CalculateCurrentDebt(d));
+    var iOwe = Model.Where(d => d.Direction == "IOwe").Sum(d => Calc.CalculateCurrentDebt(d));
+    var categoryData = Model.GroupBy(d => d.Category)
+                            .Select(g => new { Name = g.Key, Total = g.Sum(d => Calc.CalculateCurrentDebt(d)) })
+                            .Where(c => c.Total > 0) // Показуємо тільки ті категорії, де ще є борг
+                            .ToList();
+}
+
+<div class="container mb-5">
+    <h2 class="fw-bold text-white mb-4">📈 Аналітика (Активні борги)</h2>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card bg-success bg-opacity-10 border-success border-opacity-25 text-center p-4">
+                <h5 class="text-success mb-2">Мені винні (Залишок)</h5>
+                <h2 class="fw-bold text-white">@owesMe.ToString("N0")</h2>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-danger bg-opacity-10 border-danger border-opacity-25 text-center p-4">
+                <h5 class="text-danger mb-2">Я винен (Залишок)</h5>
+                <h2 class="fw-bold text-white">@iOwe.ToString("N0")</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-4 h-100 bg-dark border-secondary">
+                <h5 class="text-white text-center mb-4">Баланс</h5>
+                <div style="height: 300px;"><canvas id="balanceChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-4 h-100 bg-dark border-secondary">
+                <h5 class="text-white text-center mb-4">Заборгованість за категоріями</h5>
+                <div style="height: 300px;"><canvas id="categoryChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Графік Балансу
+        new Chart(document.getElementById('balanceChart').getContext('2d'), {
+            type: 'doughnut',
+            data: { 
+                labels: ['Мені винні', 'Я винен'], 
+                datasets: [{ 
+                    data: [@owesMe.ToString().Replace(",","."), @iOwe.ToString().Replace(",",".")], 
+                    backgroundColor: ['#10b981', '#ef4444'], 
+                    borderWidth: 0 
+                }] 
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e4e6eb' } } } }
+        });
+
+        // Графік Категорій
+        const catLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categoryData.Select(c => c.Name)));
+        const catData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categoryData.Select(c => c.Total)));
+        
+        new Chart(document.getElementById('categoryChart').getContext('2d'), {
+            type: 'bar',
+            data: { 
+                labels: catLabels, 
+                datasets: [{ 
+                    data: catData, 
+                    backgroundColor: '#6366f1', 
+                    borderRadius: 6,
+                    maxBarThickness: 60 // 🔥 Виправлено: Максимальна товщина стовпчика!
+                }] 
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                plugins: { legend: { display: false } }, 
+                scales: { 
+                    y: { beginAtZero: true, ticks: { color: '#9aa0a6' } }, 
+                    x: { ticks: { color: '#9aa0a6' } } 
+                } 
+            }
+        });
+    });
+</script>

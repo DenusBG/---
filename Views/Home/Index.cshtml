@@ -1,0 +1,65 @@
+﻿@model IEnumerable<BankApp.Models.Debt>
+@inject BankApp.Services.DebtCalculatorService Calculator
+
+@{
+    ViewData["Title"] = "Активні борги";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-6 fw-bold text-white mb-0">Активні борги</h1>
+        <a asp-action="AddDebt" class="btn btn-primary rounded-pill px-4 fw-semibold">Додати</a>
+    </div>
+
+    <div class="card bg-dark border-secondary shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover table-borderless align-middle mb-0">
+                    <thead class="border-bottom border-secondary text-light opacity-75">
+                        <tr>
+                            <th class="py-3 ps-4">Ім'я</th>
+                            <th class="py-3">Тип</th>
+                            <th class="py-3">Сума (із відсотками)</th>
+                            <th class="py-3">Залишок</th>
+                            <th class="py-3 text-end pe-4">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                // Рахуємо залишок
+                                decimal currentDebt = Calculator.CalculateCurrentDebt(item);
+                                
+                                <tr style="cursor: pointer;">
+                                    <td class="ps-4 fw-semibold text-white fs-5">@item.Name</td>
+                                    <td>
+                                        <span class="badge border border-secondary text-light px-2 py-1">@item.InterestType</span>
+                                    </td>
+                                    <td class="text-success fw-bold">@item.BaseAmount.ToString("N2") ₴</td>
+                                    <td class="text-white fw-bold">@currentDebt.ToString("N2") ₴</td>
+                                    <td class="text-end pe-4">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-light rounded-pill px-4">
+                                            Деталі
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-light opacity-75 py-5">
+                                    <div class="fs-2 mb-3">📭</div>
+                                    <h5 class="text-white">Список боргів порожній.</h5>
+                                    <span class="text-light">Натисніть «Додати», щоб створити новий запис.</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
